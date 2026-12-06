@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+           <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="theme-color" content="#0b1120">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ALTRON Смета">
+    <title>ALTRON — Личный калькулятор сметы и закупа</title>
+    
+    <!-- Фирменная иконка ALTRON для браузера и экрана смартфона -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1120'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%23f59e0b' stroke-width='3'/%3E%3Cpath d='M36 10L16 36h15l-3 18 20-26H33l3-18z' fill='%23f59e0b'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%230b1120'/%3E%3Cpath d='M102 28L46 102h42l-8 50 56-74H94l8-50z' fill='%23f59e0b'/%3E%3C/svg%3E">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar no-print">
+    <div class="topbar-inner">
+        <div class="brand">
+            <span class="brand-logo">⚡</span>
+            <span class="brand-accent">ALTRON</span>
+            <span class="brand-divider">|</span>
+            <span class="brand-sub">Калькулятор сметы</span>
+        </div>
+        <div class="brand-badge">Прайс 2026</div>
+    </div>
+</header>
+
+<main class="container">
+    <div class="page-header">
+        <div class="pill-badge no-print">ALTRON • Фиксированные расценки • Работы + Закуп</div>
+        <h1>Расчёт сметы по электрике</h1>
+        <p class="subtitle no-print">Укажите объём работ — смета и список материалов обновятся автоматически.</p>
+    </div>
+
+    <div class="left-col">
+        <div class="card">
+            <h2>1. Параметры объекта и тип стен</h2>
+            <div class="meta-inputs no-print">
+                <div class="input-group">
+                    <label for="objectName">Объект / ЖК / Адрес</label>
+                    <input type="text" id="objectName" placeholder="Например: ЖК Скандинавия, 68 м²">
+                </div>
+                <div class="input-group">
+                    <label for="clientName">Заказчик / Примечание</label>
+                    <input type="text" id="clientName" placeholder="Например: Алексей (черновой этап)">
+                </div>
+            </div>
+
+            <div class="wall-switcher no-print">
+                <div class="wall-option active" id="wall-soft">
+                    <strong>Мягкие стены (Блок / Кирпич / ГКЛ)</strong>
+                    <span>Подрозетник — 500 ₽, штроба — 450 ₽/м</span>
+                </div>
+                <div class="wall-option" id="wall-concrete">
+                    <strong>Бетон / Монолит</strong>
+                    <span>Подрозетник — 650 ₽, штроба — 600 ₽/м</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="categoriesContainer"></div>
+    </div>
+
+    <div class="right-col" id="summarySection">
+        <div class="card summary-box">
+            <div class="summary-header">
+                <h2>Итоговая смета работ</h2>
+                <span class="wall-tag" id="summaryWallTag">Мягкие стены</span>
+            </div>
+
+            <div id="printMeta" class="print-meta"></div>
+
+            <div id="summaryDetails" class="summary-list">
+                <p class="empty-msg">Выберите нужные позиции слева...</p>
+            </div>
+
+            <div class="total-block">
+                <span>Итого за работы:</span>
+                <span id="totalPrice" class="total-value">0 ₽</span>
+            </div>
+
+            <!-- Блок автоподсчёта материалов -->
+            <div class="materials-section" id="materialsSection" style="display: none;">
+                <div class="materials-header">
+                    <h3>📦 Список закупа (ориентировочно)</h3>
+                    <label class="reserve-toggle no-print">
+                        <input type="checkbox" id="cableReserve" checked>
+                        <span>+10% запас на кабель</span>
+                    </label>
+                </div>
+                <div id="materialsList" class="materials-list"></div>
+                <button class="btn-outline-amber no-print" id="btnCopyMaterials">🛒 Скопировать список материалов</button>
+            </div>
+
+            <button class="btn-amber no-print" id="btnCopy">📋 Скопировать смету работ</button>
+            <button class="btn-secondary no-print" id="btnPrint">🖨️ Печать / Сохранить в PDF</button>
+            <button class="btn-ghost no-print" id="btnReset">Сбросить расчёт</button>
+        </div>
+    </div>
+</main>
+
+<!-- Плавающая панель итогов для смартфона -->
+<div class="mobile-sticky-bar no-print" id="mobileStickyBar">
+    <div class="mobile-total-info">
+        <span class="mobile-total-label">Итого за работы:</span>
+        <strong class="mobile-total-value" id="mobileTotalPrice">0 ₽</strong>
+    </div>
+    <button type="button" class="btn-mobile-jump" id="btnJumpSummary">К смете ↓</button>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
